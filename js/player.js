@@ -92,7 +92,10 @@ customElements.define('player-overlay', class extends HTMLElement {
     hls.on(Hls.Events.MANIFEST_PARSED, () => {
       // мультитрек-рендишены аудио (если появятся) — по селектору
       if (hls.audioTracks?.length > 1) hls.audioTrack = Math.min(this.audioIdx, hls.audioTracks.length - 1);
-      this.setStatus(this.enc ? 'полный транскод → браузер' : 'транскод → браузер');
+      // /play может редиректнуть на HLS движка (h264+aac) — тогда без ffmpeg
+      const src = hls.url || '';
+      const passthrough = /\/stream\//.test(src);
+      this.setStatus(this.enc ? 'полный транскод → браузер' : passthrough ? 'HLS движка (без транскода)' : 'транскод → браузер');
       this.video.play().catch(() => {});
     });
     this.setStatus('запуск транскода… (p2p прогрев, до ~2 мин)');
